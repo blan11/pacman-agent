@@ -296,33 +296,12 @@ V2_CANDIDATE = CANDIDATE + _cols(
 )
 
 
-# NG: retain all v2 columns and append only observation-derived inputs.
-V3_CONTEXT_EXTRA = _cols(
-    (
-        ("scared_own", 40, 40),
-        ("scared_mate", 40, 40),
-        ("scared_enemy", 40, 40),
-        ("invaders_observed", 2, 2),
-        ("both_invading", 1, 1),
-        ("capsule_race_margin_min", D, DCAP),
-        ("our_window_remaining", 40, 40),
-        ("their_window_remaining", 40, 40),
-        ("lead_times_remaining", 20, 40),
-    )
-)
-V3_MATE_EXTRA = _cols(tuple(("target_" + kind, 1, 1) for kind in V2_KINDS))
-V3_RISK = ("safe", "normal", "bold")
-V3_CANDIDATE_EXTRA = _cols(tuple(("risk_" + risk, 1, 1) for risk in V3_RISK))
-
-
 def columns(version: int = 1) -> Tuple[Tuple[Column, ...], Tuple[Column, ...], Tuple[Column, ...]]:
     """Candidate, context and teammate columns for an explicitly selected schema."""
     if version == 1:
         return CANDIDATE, CONTEXT, TEAMMATE
     if version == 2:
         return V2_CANDIDATE, V2_CONTEXT, V2_TEAMMATE
-    if version == 3:
-        return V2_CANDIDATE + V3_CANDIDATE_EXTRA, V2_CONTEXT + V3_CONTEXT_EXTRA, V2_TEAMMATE + V3_MATE_EXTRA
     raise ValueError("unknown target schema version")
 
 
@@ -330,10 +309,7 @@ def schema_digest(version: int = 1) -> str:
     if version == 1:
         return digest()
     k, c, t = columns(version)
-    schema = {"name": f"targets-v{version}", "kinds": V2_KINDS, "c": c, "t": t, "k": k}
-    if version == 3:
-        schema["risk"] = V3_RISK
-    blob = json.dumps(schema, sort_keys=True)
+    blob = json.dumps({"name": "targets-v2", "kinds": V2_KINDS, "c": c, "t": t, "k": k}, sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 

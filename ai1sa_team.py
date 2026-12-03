@@ -44,6 +44,3 @@ def create_team(first_index, second_index, is_red, *, exit_hold, capture_commit,
 
     spec = TeamSpec(SPEC.name, SPEC.description, (defensive_member, defensive_member))
     return build_team(spec, first_index, second_index, is_red)
-
-from cw_learner import dispatch
-create_team = dispatch(create_team, NET)
